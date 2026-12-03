@@ -40,7 +40,7 @@ from medra.contracts import (
 from medra.mining.clean import mask
 from medra.mining.language import LanguageTracker, lexicon, load_nlp
 from medra.mining.markers import count_hedges, find_marker
-from medra.mining.segment import FROZEN_AFTER, SentenceFeatures, boundaries, gap_scores
+from medra.mining.segment import FROZEN_AFTER, SentenceFeatures, gap_scores, paragraph_boundaries
 from medra.mining.sentences import find_sentences
 from medra.mining.steptypes import StepInput, step_type
 from medra.mining.terms import decide, extract
@@ -206,8 +206,9 @@ class TextMiner:
     def _segments(self) -> tuple[list[Segment], list[int]]:
         """Segments and, for each sentence, the segment it belongs to."""
         n = len(self.sentences)
-        gaps = gap_scores([s.features for s in self.sentences])
-        starts = boundaries(gaps)
+        feats = [s.features for s in self.sentences]
+        gaps = gap_scores(feats)  # kept for boundary_score (the cohesion view); not used for the starts
+        starts = paragraph_boundaries(feats)
         seg_of = []
         segments = []
         for i, first in enumerate(starts):

@@ -44,6 +44,9 @@ MARKER_WEIGHT = {
 PARAGRAPH_WEIGHT = 0.25
 THRESHOLD = 0.5
 MIN_SENTENCES = 2
+# Minimum distance between two paragraph-based boundaries (paragraph_boundaries),
+# the value chosen on dev in eval/run.py.
+PARAGRAPH_MIN_SENTENCES = 8
 # A gap's decision uses the score of the next gap, which uses similarities up
 # to CLIMB gaps further right, each reading WINDOW sentences ahead; so it is
 # fixed once this many sentences follow the gap.
@@ -135,4 +138,20 @@ def boundaries(gaps: list[Gap], params: SegParams = DEFAULT_PARAMS) -> list[int]
         peak = gap.score > before and gap.score >= after
         if gap.score >= params.threshold and peak and gap.index - starts[-1] >= params.min_sentences:
             starts.append(gap.index)
+    return starts
+
+
+def paragraph_boundaries(feats: list[SentenceFeatures], min_sentences: int = PARAGRAPH_MIN_SENTENCES) -> list[int]:
+    """The segmenter the live miner uses: every blank line starts a segment,
+    and a break closer than min_sentences to the last kept start is dropped.
+
+    Chosen on the dev traces (eval/run.py, "Párrafos + mín. N frases"): it beat
+    the tuned cohesion + marker segmenter on test, so the cohesion terms are
+    not used. Causal: a start depends only on the sentences up to it, so it is
+    final as soon as that sentence arrives (no FROZEN_AFTER wait needed).
+    """
+    starts = [0]
+    for i, f in enumerate(feats):
+        if i and f.paragraph_break and i - starts[-1] >= min_sentences:
+            starts.append(i)
     return starts

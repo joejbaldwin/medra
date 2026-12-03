@@ -145,19 +145,19 @@ def test_language_is_detected_per_sentence():
 
 
 def test_segments_and_step_types_on_the_samples():
-    # Both traces were written with one paragraph per step; segmentation does
-    # not use paragraphs directly (a blank line is one cue among three).
+    # Segments are the paragraphs, merged so that starts are at least 8 sentences
+    # apart (paragraph_boundaries): these 4-paragraph traces become two segments.
     final = final_state(replay_chunks("login-es"))
-    assert [s.segment_id for s in final.sentences] == [0] * 4 + [1] * 4 + [2] * 3 + [3] * 5
+    assert [s.segment_id for s in final.sentences] == [0] * 8 + [1] * 8
     # Spanish: the opening marker's type (no classifier for Spanish).
     assert [(s.step_type, s.marker) for s in final.segments] == [
-        ("development", None), ("planning", "Primero"), ("backtrack", "Espera"), ("planning", "Después"),
+        ("development", None), ("backtrack", "Espera"),
     ]
     # English: the trained classifier (steptypes.py). Only the clearly marked
-    # steps are pinned, so retraining the model does not break the test.
+    # step is pinned, so retraining the model does not break the test.
     final = final_state(replay_chunks("odd-sum-en"))
-    assert [s.marker for s in final.segments] == [None, "One approach", "Wait, let me check", "Alternatively", "So"]
-    assert [s.step_type for s in final.segments[2:]] == ["verification", "alternative", "conclusion"]
+    assert [s.marker for s in final.segments] == [None, "Alternatively"]
+    assert final.segments[1].step_type == "alternative"
     assert all(s.step_type in STEP_TYPES for s in final.segments)
     assert not any(s.provisional for s in final.segments)
 
@@ -200,19 +200,19 @@ def test_topics_group_terms_that_occur_together():
 
 def test_tfidf_per_segment():
     final = final_state(replay_chunks("login-es"))
-    assert [k.segment_id for k in final.tfidf] == [0, 1, 2, 3]
+    assert [k.segment_id for k in final.tfidf] == [0, 1]
     for keywords in final.tfidf:
         weights = [w.weight for w in keywords.terms]
         assert 0 < len(weights) <= TFIDF_TOP_K
         assert weights == sorted(weights, reverse=True) and all(0 < w <= 1 for w in weights)
-    security = {w.term_id for w in final.tfidf[2].terms}  # "Espera, falta la seguridad..."
-    assert {"hash", "seguridad", "servidor"} <= security
+    session = {w.term_id for w in final.tfidf[1].terms}  # the second segment: session, JWT, cookies
+    assert {"jwt", "cookie"} <= session
 
 
 def test_term_df_segments():
     final = final_state(replay_chunks("login-es"))
     df = {t.id: t.df_segments for t in final.terms}
-    assert df["login"] == 4 and df["hash"] == 1
+    assert df["login"] == 2 and df["hash"] == 1  # login is in both segments; hash only in one
 
 
 # ---------------------------------------------------------------- co-occurrence

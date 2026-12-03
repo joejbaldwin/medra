@@ -14,6 +14,7 @@ from medra.mining.segment import (
     boundaries,
     cosine,
     gap_scores,
+    paragraph_boundaries,
 )
 from medra.mining.topics import MAX_TOPICS, TopicTracker, communities
 
@@ -80,6 +81,13 @@ def test_segments_have_a_minimum_length():
     sentences = [feats("a"), feats("b", "backtrack", True), feats("c", "backtrack", True), feats("d", "backtrack", True)]
     starts = boundaries(gap_scores(sentences))
     assert all(b - a >= MIN_SENTENCES for a, b in zip(starts, starts[1:]))
+
+
+def test_paragraph_boundaries_keep_breaks_at_least_min_sentences_apart():
+    # Breaks before sentences 3, 5 and 12: with a minimum of 8, 3 and 5 are too close to the start.
+    sentences = [feats("a", para=i in (3, 5, 12)) for i in range(16)]
+    assert paragraph_boundaries(sentences, min_sentences=8) == [0, 12]
+    assert paragraph_boundaries(sentences, min_sentences=2) == [0, 3, 5, 12]
 
 
 def test_boundaries_are_frozen_once_enough_sentences_follow():

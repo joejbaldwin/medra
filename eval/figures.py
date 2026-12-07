@@ -92,12 +92,12 @@ def boundary_strip(res: dict, trace_id: str, out: Path) -> None:
     annotation = next(a for a in load_all() if a.trace_id == trace_id)
     m = mine(trace_id)
     rows = [("Referencia", annotation.starts), ("Solo párrafos", seg_paragraphs(m, {})),
-            ("MeDRA (por defecto)", BASELINES["medra"][1](m, {}))]
+            ("Cohesión + marcadores", BASELINES["cohesion"][1](m, {}))]
     if res.get("paragraph_min"):
         rows.append((f"Párrafos + mín. {res['paragraph_min']}",
                      seg_paragraphs_min(m, {"paragraph_min": res["paragraph_min"]})))
     if res["tuned_params"]:
-        rows.append(("MeDRA (ajustado)", seg_tuned(m, {"tuned": SegParams(**res["tuned_params"])})))
+        rows.append(("Cohesión + marc. (ajustado)", seg_tuned(m, {"tuned": SegParams(**res["tuned_params"])})))
     n = annotation.n_sentences
 
     fig, ax = plt.subplots(figsize=(8, 0.5 * len(rows) + 1.3))

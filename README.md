@@ -82,7 +82,8 @@ opción 1. Usan solo los datos del repositorio: no hace falta clave de API.
 .venv/Scripts/python -m eval.tune        # ajuste del segmentador en las trazas de desarrollo
 .venv/Scripts/python -m eval.steptypes   # clasificador de tipo de paso: ajuste, prueba y curva de aprendizaje
 .venv/Scripts/python -m eval.run         # segmentación, conceptos y temas frente a los baselines
-.venv/Scripts/python -m eval.bench       # coste por actualización según crece el texto
+.venv/Scripts/python -m eval.bench --profile   # coste, memoria y tiempo por etapa según crece el texto
+.venv/Scripts/python -m eval.stats       # intervalos de confianza y significación por traza, errores y localización de pasos
 .venv/Scripts/python -m eval.figures     # figuras (PNG)
 ```
 
@@ -91,7 +92,9 @@ opción 1. Usan solo los datos del repositorio: no hace falta clave de API.
 | Segmentación (Pk, WindowDiff), conceptos y temas frente a los baselines | `results.md` |
 | Ajuste del segmentador | `tune.md` |
 | Tipo de paso: regresión logística frente a la regla de marcadores | `steptypes.md` |
-| Latencia por actualización | `bench.md` |
+| Latencia, memoria y tiempo por etapa según la longitud | `bench.md` |
+| Significación por traza (bootstrap y permutación), longitud y localización de pasos | `stats.md` |
+| Ejemplos de errores del clasificador por tipo | `stats_errors.md` |
 
 Cada fichero indica la fecha y el commit con que se generó. Todos los números se repiten
 exactamente al volver a ejecutar, salvo los tiempos de `eval.bench`, que dependen de la máquina.

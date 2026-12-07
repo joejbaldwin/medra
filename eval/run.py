@@ -8,9 +8,12 @@ has been run, the tuned segmenter is added, evaluated on the test traces only.
 
 What is measured:
 - Segmentation: Pk, WindowDiff and boundary P/R/F1 (within one sentence) of
-  MeDRA's segments and of baselines: fixed-size segments, a boundary at every
-  blank line, at every discourse marker, and TextTiling (cohesion only, with
-  Hearst's adaptive threshold mean - sd/2).
+  MeDRA's segments (since 2026-12-03 the live miner cuts at blank lines with a
+  minimum of 8 sentences, the "paragraphs_min" rule chosen on dev), of the
+  cohesion + marker segmenter it used before (untuned and tuned), and of
+  baselines: fixed-size segments, a boundary at every blank line, at every
+  discourse marker, and TextTiling (cohesion only, with Hearst's adaptive
+  threshold mean - sd/2).
 - Step types: measured by eval/steptypes.py on its own 80/20 split of all
   302 annotated traces (classifier, marker rule, majority baseline); if it
   has been run, its section is copied from eval/results/steptypes.json.
@@ -44,8 +47,10 @@ from medra.mining.topics import MIN_TERM_COUNT, WINDOW as TOPIC_WINDOW
 # ------------------------------------------------------------- segmenters
 
 
-def seg_medra(m: Mined, ctx: dict) -> list[int]:
-    return m.starts()
+def seg_cohesion(m: Mined, ctx: dict) -> list[int]:
+    # The cohesion + marker segmenter with its default parameters: MeDRA's live
+    # segmenter until 2026-12-03 (now replaced by paragraphs_min).
+    return boundaries(gap_scores(m.features))
 
 
 def seg_fixed(m: Mined, ctx: dict) -> list[int]:
@@ -98,7 +103,7 @@ BASELINES = {
     "paragraphs": ("Solo párrafos", seg_paragraphs),
     "markers": ("Solo marcadores", seg_markers),
     "texttiling": ("TextTiling", seg_texttiling),
-    "medra": ("MeDRA (por defecto)", seg_medra),
+    "cohesion": ("Cohesión + marcadores (sin ajustar)", seg_cohesion),
 }
 
 
@@ -203,9 +208,9 @@ def evaluate() -> dict:
     dev = [by_id[i] for i in dev_ids if i in by_id] or annotations
     ctx = {"fixed_length": fixed_length(dev), "paragraph_min": paragraph_min(dev), "tuned": load_tuned()}
     methods = dict(BASELINES)
-    methods["paragraphs_min"] = (f"Párrafos + mín. {ctx['paragraph_min']} frases", seg_paragraphs_min)
+    methods["paragraphs_min"] = (f"Párrafos + mín. {ctx['paragraph_min']} frases (MeDRA)", seg_paragraphs_min)
     if ctx["tuned"]:
-        methods["tuned"] = ("MeDRA (ajustado)", seg_tuned)
+        methods["tuned"] = ("Cohesión + marcadores (ajustado)", seg_tuned)
 
     per_trace = []
     for a in annotations:
@@ -319,10 +324,10 @@ def report(res: dict) -> str:
                          f"| {t('coverage'):.0%} |")
         lines.append("")
 
-    lines += ["## Por traza (MeDRA por defecto)", "", "| Traza | Fuente | Split | Frases | Tramos ref. | Tramos MeDRA "
-              "| Pk | WindowDiff |", "|---|---|---|---|---|---|---|---|"]
+    lines += ["## Por traza (MeDRA: párrafos + mínimo)", "", "| Traza | Fuente | Split | Frases | Tramos ref. "
+              "| Tramos MeDRA | Pk | WindowDiff |", "|---|---|---|---|---|---|---|---|"]
     for r in rows:
-        s = r["segmentation"]["medra"]
+        s = r["segmentation"]["paragraphs_min"]
         lines.append(f"| {r['trace']} | {r['source']} | {r['split']} | {r['sentences']} | {r['reference_segments']} "
                      f"| {s['segments']} | {s['pk']:.3f} | {s['windowdiff']:.3f} |")
     return "\n".join(lines) + "\n"

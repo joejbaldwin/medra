@@ -1,73 +1,116 @@
 {
- "date": "2026-11-23",
- "commit": "43ac783 (+ cambios sin commit)",
+ "date": "2026-12-04",
+ "commit": "051679c (+ cambios sin commit)",
  "machine": {
   "platform": "Windows-11-10.0.26300-SP0",
   "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
   "python": "3.13.7"
  },
- "words": 30844,
- "chunks": 30844,
- "updates": 4650,
- "seconds": 1418.16,
- "words_per_second": 21.7,
- "sentences_per_second": 3.3,
+ "words": 31077,
+ "chunks": 31077,
+ "updates": 4372,
+ "seconds": 1213.02,
+ "words_per_second": 25.6,
+ "memory_mb_start": 621.5,
+ "sentences_per_second": 3.6,
  "buckets": [
   {
    "words": "1-5000",
-   "updates": 811,
-   "miner_p50_ms": 25.496600021142513,
-   "miner_p95_ms": 60.13045000145212,
-   "total_p50_ms": 40.96820001723245,
-   "total_p95_ms": 101.6271999978926
+   "updates": 686,
+   "miner_p50_ms": 29.817350005032495,
+   "miner_p95_ms": 58.66334999882383,
+   "total_p50_ms": 46.24799999874085,
+   "total_p95_ms": 89.74987499823328,
+   "view_kb_p50": 14.189453125,
+   "memory_mb_max": 640.21484375
   },
   {
    "words": "5001-10000",
-   "updates": 719,
-   "miner_p50_ms": 75.4122999496758,
-   "miner_p95_ms": 173.20059001795016,
-   "total_p50_ms": 138.92789999954402,
-   "total_p95_ms": 238.4860299876891
+   "updates": 806,
+   "miner_p50_ms": 77.339249997749,
+   "miner_p95_ms": 182.1056499829865,
+   "total_p50_ms": 126.26424999325536,
+   "total_p95_ms": 233.55427500791848,
+   "view_kb_p50": 14.7578125,
+   "memory_mb_max": 654.44140625
   },
   {
    "words": "10001-15000",
-   "updates": 785,
-   "miner_p50_ms": 114.39110001083463,
-   "miner_p95_ms": 224.89289998775345,
-   "total_p50_ms": 229.57949998090044,
-   "total_p95_ms": 348.19128001108766
+   "updates": 748,
+   "miner_p50_ms": 123.63565000123344,
+   "miner_p95_ms": 256.33364498935407,
+   "total_p50_ms": 213.25754999998026,
+   "total_p95_ms": 351.190209989727,
+   "view_kb_p50": 15.18115234375,
+   "memory_mb_max": 668.81640625
   },
   {
    "words": "15001-20000",
-   "updates": 728,
-   "miner_p50_ms": 168.03130001062527,
-   "miner_p95_ms": 285.15871501585934,
-   "total_p50_ms": 347.44204999879,
-   "total_p95_ms": 474.5762049831683
+   "updates": 774,
+   "miner_p50_ms": 169.4740999955684,
+   "miner_p95_ms": 325.74484501528786,
+   "total_p50_ms": 304.1017500072485,
+   "total_p95_ms": 472.00311499036604,
+   "view_kb_p50": 15.51123046875,
+   "memory_mb_max": 681.58984375
   },
   {
    "words": "20001-25000",
-   "updates": 744,
-   "miner_p50_ms": 197.1448000113014,
-   "miner_p95_ms": 326.8496700067772,
-   "total_p50_ms": 432.317900005728,
-   "total_p95_ms": 569.520270024077
+   "updates": 626,
+   "miner_p50_ms": 203.60959999379702,
+   "miner_p95_ms": 372.823799996695,
+   "total_p50_ms": 380.69249999534804,
+   "total_p95_ms": 556.9139750004979,
+   "view_kb_p50": 15.68408203125,
+   "memory_mb_max": 684.05859375
   },
   {
    "words": "25001-30000",
-   "updates": 757,
-   "miner_p50_ms": 227.37749997759238,
-   "miner_p95_ms": 356.1307999654673,
-   "total_p50_ms": 520.7545000012033,
-   "total_p95_ms": 652.7350799879058
+   "updates": 556,
+   "miner_p50_ms": 235.7260000135284,
+   "miner_p95_ms": 416.8873250091565,
+   "total_p50_ms": 461.1196000041673,
+   "total_p95_ms": 649.0544750049594,
+   "view_kb_p50": 16.17919921875,
+   "memory_mb_max": 680.0546875
   },
   {
    "words": "30001-35000",
-   "updates": 106,
-   "miner_p50_ms": 219.63949999189936,
-   "miner_p95_ms": 340.2156000083778,
-   "total_p50_ms": 529.9905500141904,
-   "total_p95_ms": 643.5293249960523
+   "updates": 176,
+   "miner_p50_ms": 267.1379499952309,
+   "miner_p95_ms": 451.62154998251935,
+   "total_p50_ms": 520.880500000203,
+   "total_p95_ms": 713.1067999871448,
+   "view_kb_p50": 15.951171875,
+   "memory_mb_max": 682.828125
+  }
+ ],
+ "profile": [
+  {
+   "after_words": 5000,
+   "updates": 40,
+   "ms_per_update": 191.00734000021475,
+   "shares": {
+    "spaCy y extracci\u00f3n de t\u00e9rminos (oraciones nuevas)": 0.015390893865892924,
+    "Segmentaci\u00f3n (huecos y tramos)": 0.07835202745921285,
+    "TF-IDF por tramo": 0.023864869634107024,
+    "Temas (Louvain)": 0.34640434468142495,
+    "Modelos Pydantic (en todas las etapas)": 0.04251085832427879,
+    "Presentador (total)": 0.4412477243957762
+   }
+  },
+  {
+   "after_words": 25000,
+   "updates": 40,
+   "ms_per_update": 954.8081100001582,
+   "shares": {
+    "spaCy y extracci\u00f3n de t\u00e9rminos (oraciones nuevas)": 0.0034849213822292,
+    "Segmentaci\u00f3n (huecos y tramos)": 0.0812797988268606,
+    "TF-IDF por tramo": 0.02260751525671073,
+    "Temas (Louvain)": 0.2587923314755531,
+    "Modelos Pydantic (en todas las etapas)": 0.04156624396213098,
+    "Presentador (total)": 0.5511210964074679
+   }
   }
  ]
 }

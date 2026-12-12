@@ -1,6 +1,6 @@
 # Incertidumbre, significación y errores
 
-`python -m eval.stats`, 2026-12-04, commit 051679c (+ cambios sin commit). La unidad de remuestreo es la traza: bootstrap pareado (10000 remuestreos) para el intervalo del 95 % y prueba de permutación pareada (intercambio de las dos predicciones dentro de cada traza) para el valor p. Holm dentro de cada familia.
+`python -m eval.stats`, 2026-12-12, commit 1033f1c. La unidad de remuestreo es la traza: bootstrap pareado (10000 remuestreos) para el intervalo del 95 % y prueba de permutación pareada (intercambio de las dos predicciones dentro de cada traza) para el valor p. Holm dentro de cada familia.
 
 ## Tipo de paso: Test (61 trazas), 1104 pasos
 
@@ -131,6 +131,9 @@ Segmentación (MeDRA, 30 trazas): Spearman entre frases y WindowDiff ρ = 0,03 (
 |---|---|---|---|---|---|---|---|---|
 | Párrafos + mín. 8 (el panel) | 902 | 0,46 | 0,53 | 0,35 | 0,40 | 16 % | 2 / 29 | 0,30 |
 | Cada párrafo | 2520 | 0,54 | 0,24 | 0,47 | 0,13 | 23 % | 5 / 29 | 0,51 |
+| Párrafos + mín. 8, con los giros marcados | 1231 | 0,47 | 0,40 | 0,47 | 0,17 | 24 % | 6 / 29 | 0,30 |
 | Fronteras de la referencia | 1104 | 0,68 | 0,68 | 0,58 | 0,48 | 15 % | 10 / 29 | 0,72 |
+
+Giros marcados frente al panel sin ellos (bootstrap pareado por traza, IC 95 %): cambios de estrategia: cobertura +0,11 [0,06, 0,18], precisión -0,23 [-0,32, -0,16]; corrección: cobertura +0,14 [0,00, 0,29], precisión -0,05 [-0,16, 0,03]; alternativa: cobertura +0,08 [0,03, 0,15], precisión -0,22 [-0,31, -0,14].
 
 Longitud dentro de cada fuente (validación cruzada): deepseek: 144 trazas, mediana 177 frases, exactitud 0,66, ρ = -0,28 (p < 0,001); openthoughts: 158 trazas, mediana 127 frases, exactitud 0,80, ρ = -0,32 (p < 0,001).

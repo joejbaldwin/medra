@@ -134,7 +134,7 @@
           "type": "string"
         },
         "schema_version": {
-          "default": "1.8",
+          "default": "1.9",
           "type": "string"
         },
         "session_id": {
@@ -265,7 +265,7 @@
       "description": "Full snapshot of the miner's state after a commit.\n\nEmitted each time at least one sentence is committed. It is a snapshot,\nnot a diff: Layer 2 and 3 run in the same process, so this costs no\nnetwork traffic, and it keeps the \"incremental == batch\" test simple.\nDiffing happens in Layer 3, before the network.",
       "properties": {
         "schema_version": {
-          "default": "1.8",
+          "default": "1.9",
           "type": "string"
         },
         "session_id": {
@@ -485,6 +485,28 @@
       "title": "Paragraph",
       "type": "object"
     },
+    "Pivot": {
+      "additionalProperties": false,
+      "description": "A paragraph inside a segment that changes strategy (a correction or an\nalternative) while the segment as a whole has another type. Flagged so a\nreviewer can find it without reading the whole segment.",
+      "properties": {
+        "start": {
+          "type": "integer"
+        },
+        "end": {
+          "type": "integer"
+        },
+        "step_type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "step_type"
+      ],
+      "title": "Pivot",
+      "type": "object"
+    },
     "Removed": {
       "additionalProperties": false,
       "properties": {
@@ -615,6 +637,13 @@
         "boundary_score": {
           "default": 0.0,
           "type": "number"
+        },
+        "pivots": {
+          "description": "Strategy changes inside the segment.",
+          "items": {
+            "$ref": "#/$defs/Pivot"
+          },
+          "type": "array"
         }
       },
       "required": [
@@ -624,7 +653,8 @@
         "provisional",
         "marker",
         "step_type",
-        "boundary_score"
+        "boundary_score",
+        "pivots"
       ],
       "title": "Segment",
       "type": "object"
@@ -955,6 +985,13 @@
         "words": {
           "default": 0,
           "type": "integer"
+        },
+        "pivots": {
+          "description": "Strategy changes inside the step.",
+          "items": {
+            "$ref": "#/$defs/Pivot"
+          },
+          "type": "array"
         }
       },
       "required": [
@@ -964,7 +1001,8 @@
         "arcs_back_to",
         "marker",
         "marker_span",
-        "words"
+        "words",
+        "pivots"
       ],
       "title": "Step",
       "type": "object"
@@ -1043,7 +1081,7 @@
       "description": "A piece of streamed text. Boundaries are arbitrary (may split a word).",
       "properties": {
         "schema_version": {
-          "default": "1.8",
+          "default": "1.9",
           "type": "string"
         },
         "session_id": {
@@ -1305,7 +1343,7 @@
       "description": "What the screen should show, as a diff against the previous update.\n\nThe first update of a session has kind=\"snapshot\". After that, each list\nholds only items that were added or changed (upsert by id), and `removed`\nlists ids to delete. `timeline` and `stats`, when present, replace the\nprevious value whole. `ticker` items are appended.",
       "properties": {
         "schema_version": {
-          "default": "1.8",
+          "default": "1.9",
           "type": "string"
         },
         "session_id": {
@@ -1488,5 +1526,5 @@
   ],
   "title": "MedraContracts",
   "type": "object",
-  "$comment": "MeDRA contracts, schema_version 1.8. Generated; do not edit."
+  "$comment": "MeDRA contracts, schema_version 1.9. Generated; do not edit."
 }

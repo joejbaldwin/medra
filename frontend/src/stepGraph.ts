@@ -177,6 +177,21 @@ export class StepGraph {
       node.append("circle").attr("class", "halo").attr("r", R + 5);
       node.append("circle").attr("class", "core").attr("r", R);
       node.append("text").attr("class", "num").attr("dy", "0.35em").text(v.index + 1);
+      const flags = v.step.pivots ?? [];
+      if (flags.length) {
+        // A small badge: strategy changes inside the step (its own type is another).
+        const counts = new Map<string, number>();
+        for (const f of flags) counts.set(f.step_type, (counts.get(f.step_type) ?? 0) + 1);
+        const badge = node
+          .append("g")
+          .attr("class", `s-pv${counts.has("backtrack") ? " s-pv-backtrack" : ""}`)
+          .attr("transform", `translate(${R * 0.78},${-R * 0.78})`);
+        badge.append("circle").attr("r", 10);
+        badge.append("text").attr("dy", "0.35em").text(flags.length);
+        badge
+          .append("title")
+          .text(`Dentro del paso: ${[...counts].map(([t, n]) => `${n} ${stepTypeEs(t)}`).join(", ")}`);
+      }
       node.on("click", () => this.onSelect(v.step.segment_id)).on("keydown", (e: KeyboardEvent) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();

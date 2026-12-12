@@ -87,6 +87,7 @@ def build_steps(update: MiningUpdate, topic_of: dict[int, str | None]) -> list[S
                 marker=seg.marker,
                 marker_span=marker.span if marker else None,
                 words=words[seg.id],
+                pivots=list(seg.pivots),
             )
         )
         if topic:

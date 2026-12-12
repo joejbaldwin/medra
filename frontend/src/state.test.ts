@@ -36,7 +36,7 @@ describe("ViewState", () => {
   it("keeps topics, steps and the timeline, and orders them for display", () => {
     const s = new ViewState();
     const step = (segment_id: number, topic_id: string | null) => ({
-      segment_id, step_type: null, topic_id, arcs_back_to: [], marker: null, marker_span: null, words: 10,
+      segment_id, step_type: null, topic_id, arcs_back_to: [], marker: null, marker_span: null, words: 10, pivots: [],
     });
     const timeline = { x_axis: "words" as const, x_max: 20, series: [] };
     s.apply(view("snapshot", {

@@ -268,6 +268,9 @@ select {
 @keyframes breathe { 50% { stroke-opacity: .05; } }
 .s-name { fill: var(--fg); font-weight: 700; font-size: 16px; text-anchor: middle; }
 .s-meta { fill: var(--muted); font: 400 12px var(--font-mono); text-anchor: middle; }
+.s-pv circle { fill: var(--c3); stroke: var(--surface); stroke-width: 2px; }
+.s-pv.s-pv-backtrack circle { fill: var(--c4); }
+.s-pv text { fill: #fff; font: 700 11px var(--font-mono); text-anchor: middle; pointer-events: none; }
 .s-kw { fill: var(--muted); font-size: 12.5px; text-anchor: middle; }
 .s-arc path { fill: none; stroke: var(--c); stroke-width: 2; stroke-dasharray: 6 5; }
 .s-arc rect { fill: var(--surface); stroke: var(--c); stroke-width: 1.2; }
@@ -349,6 +352,15 @@ select {
 .para.provisional { border-left-style: dashed; }
 .pending-para { border-left-color: transparent; }
 .mk { font-weight: 700; color: var(--fg); border-radius: 4px; }
+/* strategy changes inside a segment: a tint and a small tag, so a reviewer can jump to them */
+.pv { --pv: var(--c3); background: color-mix(in srgb, var(--pv) 10%, transparent); border-radius: 3px; }
+.pv-backtrack { --pv: var(--c4); }
+.pv-tag {
+  --pv: var(--c3); display: inline-block; margin: 0 6px 0 0; padding: 0 6px; border-radius: 6px; user-select: none;
+  font: 600 10.5px var(--font-mono); letter-spacing: .03em; line-height: 1.6; vertical-align: 1px;
+  color: color-mix(in srgb, var(--pv) 85%, var(--fg)); background: color-mix(in srgb, var(--pv) 16%, var(--surface));
+}
+.pv-tag.pv-backtrack { --pv: var(--c4); }
 .m {
   cursor: pointer; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px;
   text-decoration-color: color-mix(in srgb, var(--c) 38%, transparent); transition: color .2s, background .2s, text-decoration-color .2s;

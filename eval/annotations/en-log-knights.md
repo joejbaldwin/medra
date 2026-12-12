@@ -1,7 +1,7 @@
 ---
 trace: en-log-knights
 annotator: Kostya
-drafted_by: Claude (AI assistant), to be corrected
+checked_by: Claude (AI assistant), for completeness only
 status: corrected
 concepts: [knight, knave, statement, truth value, liar, equation, inclusive, exclusive]
 topics:

@@ -1,7 +1,7 @@
 ---
 trace: en-cod-intervals
 annotator: Laith
-drafted_by: Claude (AI assistant), to be corrected
+checked_by: Claude (AI assistant), for completeness only
 status: corrected
 concepts: [interval, touching intervals, unsorted input, validation, edge case, start, end, closed interval]
 topics:

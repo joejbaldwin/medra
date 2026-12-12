@@ -1,7 +1,7 @@
 ---
 trace: ot-cod-yen
 annotator: Kostya
-drafted_by: Claude (AI assistant), to be corrected
+checked_by: Claude (AI assistant), for completeness only
 status: corrected
 concepts: [1000-yen bill, change, multiple of 1000, ceiling, floor division, modulo, formula]
 topics:

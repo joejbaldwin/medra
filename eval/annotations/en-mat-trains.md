@@ -1,7 +1,7 @@
 ---
 trace: en-mat-trains
 annotator: Juan
-drafted_by: Claude (AI assistant), to be corrected
+checked_by: Claude (AI assistant), for completeness only
 status: corrected
 concepts: [train, Zaragoza, Madrid, Barcelona, meeting time, distance, speed, stop]
 topics:

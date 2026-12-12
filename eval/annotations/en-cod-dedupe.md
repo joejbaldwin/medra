@@ -1,7 +1,7 @@
 ---
 trace: en-cod-dedupe
 annotator: Juan
-drafted_by: Claude (AI assistant), to be corrected
+checked_by: Claude (AI assistant), for completeness only
 status: corrected
 concepts: [list, index, even number, pop, loop, range, while loop, list comprehension]
 topics:

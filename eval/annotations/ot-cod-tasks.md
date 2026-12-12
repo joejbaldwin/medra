@@ -1,7 +1,7 @@
 ---
 trace: ot-cod-tasks
 annotator: Joe
-drafted_by: Claude (AI assistant), to be corrected
+checked_by: Claude (AI assistant), for completeness only
 status: corrected
 concepts: [task, cost, permutation, absolute difference, order, minimum cost, sample input, itertools]
 topics:

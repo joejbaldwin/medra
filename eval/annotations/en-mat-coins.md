@@ -1,7 +1,7 @@
 ---
 trace: en-mat-coins
 annotator: "Joe"
-drafted_by: "Claude (AI assistant), to be corrected"
+checked_by: Claude (AI assistant), for completeness only
 status: corrected
 concepts: ["penny", "nickel", "dime", "quarter", "half-dollar", "dollar coin", "combination", "recurrence"]
 topics:

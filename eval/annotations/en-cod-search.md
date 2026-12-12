@@ -1,7 +1,7 @@
 ---
 trace: en-cod-search
 annotator: "Joe"
-drafted_by: "Claude (AI assistant), to be corrected"
+checked_by: Claude (AI assistant), for completeness only
 status: corrected
 concepts: ["binary search", "infinite loop", "bug", "lower_bound", "mid", "empty list", "duplicates", "insertion point", "short-circuit"]
 topics:

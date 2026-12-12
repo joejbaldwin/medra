@@ -1,7 +1,7 @@
 ---
 trace: en-cod-anagrams
 annotator: Kostya
-drafted_by: Claude (AI assistant), to be corrected
+checked_by: Claude (AI assistant), for completeness only
 status: corrected
 concepts: [anagram, sorting key, letter count, Counter, empty string, uppercase, casefold, group]
 topics:

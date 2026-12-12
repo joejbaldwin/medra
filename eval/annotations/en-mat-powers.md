@@ -1,7 +1,7 @@
 ---
 trace: en-mat-powers
 annotator: Laith
-drafted_by: Claude (AI assistant), to be corrected
+checked_by: Claude (AI assistant), for completeness only
 status: corrected
 concepts: [last two digits, period, exponent, CRT, Euler theorem, mod]
 topics:

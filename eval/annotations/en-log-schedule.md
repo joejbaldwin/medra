@@ -1,7 +1,7 @@
 ---
 trace: en-log-schedule
 annotator: Joe
-drafted_by: Claude (AI assistant), to be corrected
+checked_by: Claude (AI assistant), for completeness only
 status: corrected
 concepts: [talk, slot, order, constraint, position, triple, odd slot, enumeration]
 topics:

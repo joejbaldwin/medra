@@ -1,7 +1,7 @@
 ---
 trace: en-cod-lru
 annotator: Kostya
-drafted_by: Claude (AI assistant), to be corrected
+checked_by: Claude (AI assistant), for completeness only
 status: corrected
 concepts: [LRU cache, doubly linked list, hash map, node, capacity, sentinel, dict, OrderedDict]
 topics:

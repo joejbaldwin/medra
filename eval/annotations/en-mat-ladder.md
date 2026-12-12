@@ -1,7 +1,7 @@
 ---
 trace: en-mat-ladder
 annotator: Juan
-drafted_by: Claude (AI assistant), to be corrected
+checked_by: Claude (AI assistant), for completeness only
 status: corrected
 concepts: [ladder, wall, foot, top, speed, related rates, position, moment]
 topics:

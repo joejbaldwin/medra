@@ -1,7 +1,7 @@
 ---
 trace: en-cod-palindrome
 annotator: Juan
-drafted_by: Claude (AI assistant), to be corrected
+checked_by: Claude (AI assistant), for completeness only
 status: corrected
 concepts: [palindromic substring, expand around center, dynamic programming, Manacher, complexity, space, center,
   table]

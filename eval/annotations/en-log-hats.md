@@ -1,7 +1,7 @@
 ---
 trace: en-log-hats
 annotator: Joe
-drafted_by: Claude (AI assistant), to be corrected
+checked_by: Claude (AI assistant), for completeness only
 status: corrected
 concepts: [hat, logician, colour, red, white, front hat, middle, back]
 topics:

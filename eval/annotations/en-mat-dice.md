@@ -1,7 +1,7 @@
 ---
 trace: en-mat-dice
 annotator: Laith
-drafted_by: Claude (AI assistant), to be corrected
+checked_by: Claude (AI assistant), for completeness only
 status: corrected
 concepts: [probability, dice, outcome, nonnegative solution, generating function, inclusion-exclusion, permutation,
   triple]

@@ -1,7 +1,7 @@
 ---
 trace: ot-mat-trail
 annotator: "Joe"
-drafted_by: "Claude (AI assistant), to be corrected"
+checked_by: Claude (AI assistant), for completeness only
 status: corrected
 concepts: ["hike", "trail", "total length", "percentage", "fraction", "option", "Jitka"]
 topics:

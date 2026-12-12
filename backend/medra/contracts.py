@@ -30,7 +30,7 @@ from typing import Annotated, Literal, Union
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-SCHEMA_VERSION = "1.8"
+SCHEMA_VERSION = "1.9"
 
 Span = tuple[int, int]
 """Half-open character range [start, end) into the reasoning text."""
@@ -75,6 +75,16 @@ class Sentence(_Model):
     words: int = Field(default=0, description="Word tokens in the sentence (the timeline's x axis).")
 
 
+class Pivot(_Model):
+    """A paragraph inside a segment that changes strategy (a correction or an
+    alternative) while the segment as a whole has another type. Flagged so a
+    reviewer can find it without reading the whole segment."""
+
+    start: int
+    end: int
+    step_type: str
+
+
 class Segment(_Model):
     """A 'tramo': a run of sentences about one step of the reasoning."""
 
@@ -85,6 +95,7 @@ class Segment(_Model):
     marker: str | None = Field(default=None, description="Discourse marker that opened it.")
     step_type: str | None = None
     boundary_score: float = 0.0
+    pivots: list[Pivot] = Field(default_factory=list, description="Strategy changes inside the segment.")
 
 
 class Term(_Model):
@@ -251,6 +262,7 @@ class Step(_Model):
     marker: str | None = Field(default=None, description="Discourse marker that opened the step.")
     marker_span: Span | None = None
     words: int = 0
+    pivots: list[Pivot] = Field(default_factory=list, description="Strategy changes inside the step.")
 
 
 class TickerItem(_Model):

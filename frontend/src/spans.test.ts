@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { marksIn, splitByMarks, type Mark } from "./spans";
+import { cutAtFlags, marksIn, splitByMarks, type Mark } from "./spans";
 
 describe("splitByMarks", () => {
   it("covers the range exactly, in order", () => {
@@ -57,5 +57,15 @@ describe("marksIn", () => {
     expect(marksIn(sorted, 20, 41).map((m) => m.id)).toEqual(["long", "c"]);
     expect(marksIn(sorted, 0, 5).map((m) => m.id)).toEqual(["a"]);
     expect(marksIn(sorted, 31, 39)).toEqual([]);
+  });
+});
+
+describe("cutAtFlags", () => {
+  it("splits pieces at flag edges and keeps their marks", () => {
+    const pieces = splitByMarks(0, 20, [{ start: 2, end: 12, id: "a" }]);
+    const cut = cutAtFlags(pieces, [{ start: 5, end: 15, type: "backtrack" }]);
+    expect(cut.map((p) => [p.start, p.end, p.ids.join()])).toEqual([
+      [0, 2, ""], [2, 5, "a"], [5, 12, "a"], [12, 15, ""], [15, 20, ""],
+    ]);
   });
 });

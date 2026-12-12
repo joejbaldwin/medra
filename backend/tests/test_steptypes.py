@@ -31,3 +31,13 @@ def test_shipped_model_predicts_known_types():
 def test_spanish_keeps_the_marker_rule():
     assert step_type(step("Comprobemos el resultado.", marker="verification"), "es") == "verification"
     assert step_type(step("Tenemos tres casas."), "es") == "development"
+
+
+def test_pivots_flag_strategy_paragraphs_inside_a_segment():
+    from medra.mining.steptypes import pivots
+
+    types = {(3, 4): "backtrack", (5, 9): "development", (10, 11): "alternative"}
+    got = pivots(0, 11, [0, 3, 5, 10, 12], "development", lambda a, b: types[(a, b)])
+    assert got == [(3, 4, "backtrack"), (10, 11, "alternative")]
+    # A paragraph of the segment's own type is not flagged; the first paragraph never is.
+    assert pivots(0, 11, [0, 3, 5, 10], "alternative", lambda a, b: types[(a, b)]) == [(3, 4, "backtrack")]

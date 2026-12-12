@@ -33,7 +33,10 @@ comparison resamples whole traces:
    each type, and of the strategy changes (alternative + backtrack), the
    panel shows with the right type, how many of the steps it shows are
    right, and how much of the text a reader must read, against reading the
-   whole trace and against searching the marker words.
+   whole trace and against searching the marker words. Also with the
+   pivots flagged (paragraphs typed as a correction or an alternative
+   inside a segment of another type), and the paired bootstrap of that
+   change.
 
 Writes eval/results/stats.json, stats.md and stats_errors.md.
 """
@@ -55,7 +58,7 @@ from eval.annotations import load_all
 from eval.common import RESULTS_DIR, TRAIN_ANNOTATIONS_DIR, git_commit, mine, source_of
 from eval.steptypes import CV_FOLDS, Labelled, fit, labelled, predict, step_split
 from medra.mining.segment import PARAGRAPH_MIN_SENTENCES, paragraph_boundaries
-from medra.mining.steptypes import DEVELOPMENT, StepInput
+from medra.mining.steptypes import DEVELOPMENT, StepInput, pivots
 
 B = 10_000  # bootstrap resamples
 R = 10_000  # random permutations (when not exhaustive)
@@ -278,22 +281,50 @@ def locate(by_trace, train_ids, test_ids, settings, rng) -> dict:
     variants = {"panel": lambda m, a: paragraph_boundaries(m.features, PARAGRAPH_MIN_SENTENCES),
                 "paragraphs": lambda m, a: paragraph_boundaries(m.features, 1),
                 "reference": lambda m, a: list(a.starts)}
-    return {name: locate_with(by_trace, test_ids, model, get, rng) for name, get in variants.items()}
+    out = {name: locate_with(by_trace, test_ids, model, get, rng) for name, get in variants.items()}
+    out["panel_pivots"] = locate_with(by_trace, test_ids, model, variants["panel"], rng, with_pivots=True)
+    out["pivots_vs_panel"] = {k: pivot_gain(out["panel"], out["panel_pivots"], k, rng) for k in ("strategy", "backtrack", "alternative")}
+    return out
 
 
-def locate_with(by_trace, test_ids, model, get_starts, rng) -> dict:
+def pivot_gain(base: dict, flagged: dict, kind: str, rng) -> dict:
+    """Paired bootstrap over the traces of the change in pooled recall and
+    precision when the pivots are flagged (same traces, same classifier)."""
+    rows = [(a["types"][kind], b["types"][kind]) for a, b in zip(base["per_trace"], flagged["per_trace"])]
+    arr = {f"{side}_{k}": np.array([r[i][k] for r in rows]) for i, side in enumerate(("a", "b"))
+           for k in ("gold", "found", "shown", "shown_right")}
+    idx = rng.integers(0, len(rows), size=(B, len(rows)))
+    s = lambda k: arr[k][idx].sum(1)  # noqa: E731
+    rec = s("b_found") / np.maximum(s("b_gold"), 1) - s("a_found") / np.maximum(s("a_gold"), 1)
+    pre = s("b_shown_right") / np.maximum(s("b_shown"), 1) - s("a_shown_right") / np.maximum(s("a_shown"), 1)
+    tot = {k: int(v.sum()) for k, v in arr.items()}
+    return {"recall_diff": tot["b_found"] / tot["b_gold"] - tot["a_found"] / tot["a_gold"],
+            "recall_diff_ci": [float(np.percentile(rec, 2.5)), float(np.percentile(rec, 97.5))],
+            "precision_diff": tot["b_shown_right"] / max(tot["b_shown"], 1) - tot["a_shown_right"] / max(tot["a_shown"], 1),
+            "precision_diff_ci": [float(np.percentile(pre, 2.5)), float(np.percentile(pre, 97.5))]}
+
+
+def locate_with(by_trace, test_ids, model, get_starts, rng, with_pivots=False) -> dict:
+    """with_pivots: the panel also flags, inside each segment, the paragraphs
+    typed as a correction or an alternative (medra.mining.steptypes.pivots);
+    each flag counts as one more shown step, of the paragraph's type."""
     per_trace = []
     for t in test_ids:
         m, a = mine(t), load_for(t)[0]
         n = len(m.spans)
         starts = get_starts(m, a)
+        def type_of(first: int, last: int) -> str:
+            return model.predict(StepInput(opener=m.text[m.spans[first][0]:m.spans[first][1]],
+                                           text=m.text[m.spans[first][0]:m.spans[last][1]],
+                                           marker_type=m.features[first].marker_type, first=first == 0))
         segs = []
+        para_starts = paragraph_boundaries(m.features, 1)
         for i, first in enumerate(starts):
             last = (starts[i + 1] if i + 1 < len(starts) else n) - 1
-            step = StepInput(opener=m.text[m.spans[first][0]:m.spans[first][1]],
-                             text=m.text[m.spans[first][0]:m.spans[last][1]],
-                             marker_type=m.features[first].marker_type, first=first == 0)
-            segs.append((first, last, model.predict(step)))
+            ty = type_of(first, last)
+            segs.append((first, last, ty))
+            if with_pivots:
+                segs += pivots(first, last, para_starts, ty, type_of)
         gold = list(zip(a.starts, a.types))
         hits = [i for i, f in enumerate(m.features) if i and f.marker_type in STRATEGY]
         row = {"trace": t, "sentences": n, "segments": len(segs), "types": {}}
@@ -306,7 +337,7 @@ def locate_with(by_trace, test_ids, model, get_starts, rng) -> dict:
             row["types"][kind] = {
                 "gold": len(g), "found": sum(any(covers(seg, s) for seg in shown) for s in g),
                 "shown": len(shown), "shown_right": sum(any(covers(seg, s) for s in g) for seg in shown),
-                "read": sum(seg[1] - seg[0] + 1 for seg in shown)}
+                "read": len({i for seg in shown for i in range(seg[0], seg[1] + 1)})}
         # Every annotated step, found if a shown step of its own type covers it.
         row["types"]["all"] = {"gold": len(gold), "found": sum(any(covers(seg, s) and seg[2] == ty for seg in segs)
                                                                for s, ty in gold),
@@ -459,11 +490,17 @@ def report(r: dict) -> str:
           "| Precisión | Texto que hay que leer | Corrección: encontrados / anotados | Conclusión: cobertura |",
           "|---|---|---|---|---|---|---|---|---|"]
     for name, label in (("panel", f"Párrafos + mín. {PARAGRAPH_MIN_SENTENCES} (el panel)"), ("paragraphs", "Cada párrafo"),
+                        ("panel_pivots", f"Párrafos + mín. {PARAGRAPH_MIN_SENTENCES}, con los giros marcados"),
                         ("reference", "Fronteras de la referencia")):
         v = r["locate"][name]
         a, st_, bt, cc = v["panel"]["all"], v["panel"]["strategy"], v["panel"]["backtrack"], v["panel"]["conclusion"]
-        L.append(f"| {label} | {v['segments']} | {num(a['recall'])} | {num(a['precision'])} | {num(st_['recall'])} "
+        L.append(f"| {label} | {v['panel']['all']['shown']} | {num(a['recall'])} | {num(a['precision'])} | {num(st_['recall'])} "
                  f"| {num(st_['precision'])} | {num(100 * st_['read_share'], 0)} % | {bt['found']} / {bt['gold']} | {num(cc['recall'])} |")
+    L += ["", "Giros marcados frente al panel sin ellos (bootstrap pareado por traza, IC 95 %): " + "; ".join(
+        f"{ {'strategy': 'cambios de estrategia', 'backtrack': 'corrección', 'alternative': 'alternativa'}[k]}: cobertura "
+        f"{'+' if g['recall_diff'] >= 0 else ''}{num(g['recall_diff'])} [{num(g['recall_diff_ci'][0])}, {num(g['recall_diff_ci'][1])}], "
+        f"precisión {'+' if g['precision_diff'] >= 0 else ''}{num(g['precision_diff'])} [{num(g['precision_diff_ci'][0])}, {num(g['precision_diff_ci'][1])}]"
+        for k, g in r["locate"]["pivots_vs_panel"].items()) + "."]
     bs = r["length"]["step_types"]["by_source"]
     L += ["", "Longitud dentro de cada fuente (validación cruzada): " + "; ".join(
         f"{k}: {v['traces']} trazas, mediana {num(v['median_sentences'], 0)} frases, exactitud {num(v['accuracy'])}, "

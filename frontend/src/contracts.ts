@@ -118,6 +118,23 @@ export interface Segment {
   marker: string | null;
   step_type: string | null;
   boundary_score: number;
+  /**
+   * Strategy changes inside the segment.
+   */
+  pivots: Pivot[];
+}
+/**
+ * A paragraph inside a segment that changes strategy (a correction or an
+ * alternative) while the segment as a whole has another type. Flagged so a
+ * reviewer can find it without reading the whole segment.
+ *
+ * This interface was referenced by `MedraContracts`'s JSON-Schema
+ * via the `definition` "Pivot".
+ */
+export interface Pivot {
+  start: number;
+  end: number;
+  step_type: string;
 }
 /**
  * This interface was referenced by `MedraContracts`'s JSON-Schema
@@ -362,6 +379,10 @@ export interface Step {
   marker: string | null;
   marker_span: [number, number] | null;
   words: number;
+  /**
+   * Strategy changes inside the step.
+   */
+  pivots: Pivot[];
 }
 /**
  * One entry of the 'pipeline working' strip: form -> lemma -> outcome.

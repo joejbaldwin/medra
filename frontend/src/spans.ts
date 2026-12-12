@@ -59,3 +59,20 @@ export function marksIn(sorted: Mark[], start: number, end: number): Mark[] {
   }
   return out;
 }
+
+/** A flagged range inside a block (a strategy change), as the text pane draws it. */
+export interface Flag {
+  start: number;
+  end: number;
+  type: string;
+}
+
+/** Split pieces at the flags' edges, so each piece lies wholly inside or outside a flag. */
+export function cutAtFlags(pieces: Piece[], flags: Flag[]): Piece[] {
+  const points = flags.flatMap((f) => [f.start, f.end]);
+  return pieces.flatMap((p) => {
+    const inner = [...new Set(points.filter((x) => x > p.start && x < p.end))].sort((a, b) => a - b);
+    const edges = [p.start, ...inner, p.end];
+    return edges.slice(0, -1).map((a, i) => ({ ...p, start: a, end: edges[i + 1] }));
+  });
+}

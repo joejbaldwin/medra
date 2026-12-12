@@ -291,6 +291,7 @@ function applyView(view: ViewUpdate): void {
       label: `Tramo ${i + 1} · ${stepTypeEs(step?.step_type)}`,
       slot: state.slotOf(p.topic_id),
       provisional: p.provisional,
+      flags: (step?.pivots ?? []).map((v) => ({ start: v.start, end: v.end, type: v.step_type })),
     };
   });
   const marks: Mark[] = [];

@@ -2,7 +2,9 @@
 // topic's colour), with the mentions of each bubble underlined and the
 // discourse marker that opened the segment highlighted. The pending tail (not
 // yet analysed) is grey with a caret. Clicking a mention selects its bubble.
-import { marksIn, splitByMarks, type Mark } from "./spans";
+import { cutAtFlags, marksIn, splitByMarks, type Flag, type Mark, type Piece } from "./spans";
+
+const FLAG_ES: Record<string, string> = { backtrack: "↩ corrección", alternative: "↪ alternativa" };
 
 /** A paragraph block as the pane draws it (decided in main.ts from the view). */
 export interface Block {
@@ -12,6 +14,8 @@ export interface Block {
   label: string;
   slot: number;
   provisional: boolean;
+  /** Strategy changes inside the block (paragraphs typed as a correction or an alternative). */
+  flags: Flag[];
 }
 
 export class TextPane {
@@ -80,14 +84,16 @@ export class TextPane {
       keep.add(p.segment_id);
       const inside = marksIn(this.marks, p.start, p.end);
       // Re-render a block only if its text range or its mentions changed.
-      const key = `${p.start}:${p.end}:${inside.map((m) => `${m.start}-${m.end}-${m.id}`).join(",")}`;
+      const key =
+        `${p.start}:${p.end}:${inside.map((m) => `${m.start}-${m.end}-${m.id}`).join(",")}` +
+        `|${p.flags.map((f) => `${f.start}-${f.end}-${f.type}`).join(",")}`;
       let block = this.blocks.get(p.segment_id);
       if (!block) {
         block = { el: div("para"), key: "" };
         this.blocks.set(p.segment_id, block);
       }
       if (block.key !== key) {
-        block.el.replaceChildren(...this.renderRange(p.start, p.end, inside));
+        block.el.replaceChildren(...this.renderRange(p.start, p.end, inside, p.flags));
         block.key = key;
       }
       block.el.dataset.seg = String(p.segment_id);
@@ -125,19 +131,39 @@ export class TextPane {
     this.blocks.get(segmentId)?.el.scrollIntoView({ block: "start", behavior: "smooth" });
   }
 
-  private renderRange(start: number, end: number, marks: Mark[]): Node[] {
-    return splitByMarks(start, end, marks).map((piece) => {
-      const t = this.text.slice(piece.start, piece.end);
-      if (!piece.ids.length && !piece.marker) return document.createTextNode(t);
-      const m = span(piece.ids.length ? "m" : "mk");
-      if (piece.ids.length && piece.marker) m.classList.add("mk");
-      m.textContent = t;
-      m.dataset.start = String(piece.start); // character offsets, for traceability checks
-      m.dataset.end = String(piece.end);
-      // JSON, not space-separated: n-gram ids contain spaces ("odd number").
-      if (piece.ids.length) m.dataset.ids = JSON.stringify(piece.ids);
-      return m;
-    });
+  private renderRange(start: number, end: number, marks: Mark[], flags: Flag[] = []): Node[] {
+    const out: Node[] = [];
+    for (const piece of cutAtFlags(splitByMarks(start, end, marks), flags)) {
+      const flag = flags.find((f) => f.start <= piece.start && piece.end <= f.end);
+      if (flag && flag.start === piece.start) {
+        const tag = span(`pv-tag pv-${flag.type}`);
+        tag.textContent = FLAG_ES[flag.type] ?? flag.type;
+        tag.title = "Cambio de estrategia dentro del tramo";
+        out.push(tag);
+      }
+      const node = this.renderPiece(piece);
+      if (!flag) {
+        out.push(node);
+        continue;
+      }
+      const wrap = span(`pv pv-${flag.type}`);
+      wrap.append(node);
+      out.push(wrap);
+    }
+    return out;
+  }
+
+  private renderPiece(piece: Piece): Node {
+    const t = this.text.slice(piece.start, piece.end);
+    if (!piece.ids.length && !piece.marker) return document.createTextNode(t);
+    const m = span(piece.ids.length ? "m" : "mk");
+    if (piece.ids.length && piece.marker) m.classList.add("mk");
+    m.textContent = t;
+    m.dataset.start = String(piece.start); // character offsets, for traceability checks
+    m.dataset.end = String(piece.end);
+    // JSON, not space-separated: n-gram ids contain spaces ("odd number").
+    if (piece.ids.length) m.dataset.ids = JSON.stringify(piece.ids);
+    return m;
   }
 
   private applyActive(): void {

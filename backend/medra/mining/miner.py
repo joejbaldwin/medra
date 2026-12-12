@@ -28,6 +28,7 @@ from medra.contracts import (
     Cooccurrence,
     Marker,
     MiningUpdate,
+    Pivot,
     Segment,
     SegmentKeywords,
     Sentence,
@@ -42,7 +43,7 @@ from medra.mining.language import LanguageTracker, lexicon, load_nlp
 from medra.mining.markers import count_hedges, find_marker
 from medra.mining.segment import FROZEN_AFTER, SentenceFeatures, gap_scores, paragraph_boundaries
 from medra.mining.sentences import find_sentences
-from medra.mining.steptypes import StepInput, step_type
+from medra.mining.steptypes import StepInput, pivots, step_type
 from medra.mining.terms import decide, extract
 from medra.mining.topics import TopicTracker, communities
 from medra.mining.weights import pmi, tfidf_top_k
@@ -209,6 +210,7 @@ class TextMiner:
         feats = [s.features for s in self.sentences]
         gaps = gap_scores(feats)  # kept for boundary_score (the cohesion view); not used for the starts
         starts = paragraph_boundaries(feats)
+        para_starts = paragraph_boundaries(feats, 1)  # every blank line, for the pivots inside a segment
         seg_of = []
         segments = []
         for i, first in enumerate(starts):
@@ -217,6 +219,8 @@ class TextMiner:
             # Final once the boundary that closes it can no longer move (segment.py).
             closed = i + 1 < len(starts) and n - starts[i + 1] >= FROZEN_AFTER
             opener = self.sentences[first].marker
+            seg_type = self._step_type(first, last)
+            inside = pivots(first, last, para_starts, seg_type, self._step_type)
             segments.append(
                 Segment(
                     id=i,
@@ -224,8 +228,12 @@ class TextMiner:
                     end=self.sentences[last].end,
                     provisional=not (self.done or closed),
                     marker=opener.text if opener else None,
-                    step_type=self._step_type(first, last),
+                    step_type=seg_type,
                     boundary_score=gaps[first - 1].score if first else 0.0,
+                    pivots=[
+                        Pivot(start=self.sentences[a].start, end=self.sentences[b].end, step_type=ty)
+                        for a, b, ty in inside
+                    ],
                 )
             )
         return segments, seg_of

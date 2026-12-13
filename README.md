@@ -4,6 +4,17 @@ Panel en tiempo real que aplica minería de textos a la cadena de pensamiento (C
 de lenguaje mientras se genera. Práctica final de *Inteligencia Artificial en las Organizaciones*
 (UC3M, 2026/27), Grupo 1.
 
+## Componentes
+
+| Carpeta | Qué contiene |
+|---|---|
+| `backend/` | Servidor en Python (FastAPI). Cuatro capas: fuentes de texto (`medra/sources/`: trazas de ejemplo, texto pegado y DeepSeek en directo), minería de textos incremental (`medra/mining/`: limpieza, oraciones, términos, segmentación, temas y clasificador de tipo de paso), presentación (`medra/present/`) y contratos de datos entre capas (`medra/contracts.py`). Tests en `backend/tests/`. |
+| `frontend/` | Panel web (TypeScript, D3, Vite): conversación, mapa de conceptos, línea de temas, grafo de pasos y estadísticas. |
+| `eval/` | Evaluación: trazas anotadas, scripts de los experimentos y resultados (`eval/results/`). |
+| `data/samples/` | Trazas de ejemplo que reproduce el panel sin clave de API. |
+| `docs/contracts/` | Esquema JSON de los mensajes entre capas. |
+| `scripts/` | Despliegue en Cloud Run y comprobaciones del panel en el navegador. |
+
 ## Instalación y ejecución
 
 Hay dos formas de usarlo: ejecutarlo en local o abrir la web en directo.
@@ -12,8 +23,9 @@ Hay dos formas de usarlo: ejecutarlo en local o abrir la web en directo.
 
 Recursos necesarios:
 
-- Python 3.11 o superior.
-- Node.js 20 o superior.
+- Python 3.11 o superior (probado con 3.13).
+- Node.js 20 o superior (probado con 22).
+- Windows, macOS o Linux.
 - Conexión a internet durante la instalación (se descargan las dependencias y los modelos de spaCy).
 - Opcional: una clave de la API de DeepSeek, solo para la fuente DeepSeek.
 
@@ -46,6 +58,15 @@ Los comandos se ejecutan desde la carpeta raíz del proyecto. En macOS o Linux, 
    Con **Añadir visualización** se añaden el mapa de conceptos, la línea de temas o los pasos
    del agente.
 
+Para comprobar el funcionamiento con los tests (tras instalar los extras de evaluación, ver
+más abajo):
+
+```sh
+cd backend && ../.venv/Scripts/python -m pytest && cd ..   # servidor y minería
+.venv/Scripts/python -m pytest eval                         # métricas y herramientas de evaluación
+cd frontend && npm test && cd ..                            # panel
+```
+
 Sin clave funcionan las fuentes **Traza de ejemplo** y **Pegar texto**. Para usar DeepSeek en
 local, copiar `.env.example` como `.env` y escribir la clave en `DEEPSEEK_API_KEY`.
 
@@ -55,8 +76,8 @@ No hace falta instalar nada ni tener clave de API.
 
 1. Abrir https://joejbaldwin.github.io/medra/.
 2. En **Fuente**, elegir **DeepSeek Flash**.
-3. Escribir una pregunta y enviarla. La web pedirá un código de acceso: lo enviará Joe Baldwin
-   (100483331@alumnos.uc3m.es) por Aula Global junto con la entrega.
+3. Escribir una pregunta y enviarla. La web pedirá un código de acceso: el grupo lo envía por Aula
+   Global junto con la entrega.
 
 Si el servidor llevaba un rato inactivo, la primera petición tarda algo más mientras arranca.
 
@@ -129,4 +150,25 @@ Licencias y protección de datos:
 - Las trazas de DeepSeek son respuestas del modelo a problemas de matemáticas, lógica, código y
   ciencia escritos por el grupo, obtenidas con la cuenta de API del grupo. No contienen datos
   personales.
-- Los resultados de la prueba con usuarios no se incluyen en el repositorio.
+- No se ha hecho prueba con usuarios. La página `frontend/estudio.html` y `backend/medra/study.py`
+  se prepararon para ella y no se usan en los resultados.
+
+## Dependencias externas y limitaciones conocidas
+
+- **DeepSeek:** la fuente en directo necesita una clave de la API de DeepSeek (en local, en
+  `.env`) o el código de acceso de la web publicada. El resto del panel y todos los experimentos
+  funcionan sin ella.
+- **Instalación:** los modelos de spaCy se descargan de GitHub y las dependencias de PyPI y npm,
+  así que la instalación necesita internet.
+- **Web publicada:** el panel está en GitHub Pages y el servidor en Google Cloud Run, con una
+  sola instancia y una sesión de DeepSeek a la vez; tras un rato sin uso, la primera petición
+  tarda unos segundos en arrancar el servidor.
+- **Idioma:** el clasificador de tipo de paso solo existe para inglés; en español se usa la regla
+  de marcadores. La evaluación es solo en inglés.
+- **Resultados:** el panel encuentra aproximadamente la mitad de los pasos anotados con su tipo y
+  el 47 % de los cambios de estrategia (con los giros señalados dentro de los tramos); las cifras
+  y sus intervalos están en `eval/results/stats.md` y en la memoria.
+- **Rendimiento:** con textos de más de unas 5000 palabras, el análisis deja de seguir el ritmo
+  al que escribe DeepSeek (`eval/results/bench.md`).
+- **Reproducibilidad:** las trazas de DeepSeek no se pueden regenerar idénticas (el modelo no es
+  determinista); por eso se incluyen las grabadas.
